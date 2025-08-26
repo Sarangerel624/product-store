@@ -3,12 +3,14 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 function Page() {
+  const [priceInput, setPriceInput] = useState(1);
   const [cart, setCart] = useState([]);
   const [products, setProducts] = useState([]);
+
   const [inputValues, setInputValues] = useState({
     productName: "",
-    price: "",
-    stock: "",
+    price: 0,
+    stock: 0,
   });
   const handleInputValue = (e) => {
     const { name, value } = e.target;
@@ -37,29 +39,45 @@ function Page() {
       },
     ]);
   };
-  console.log();
 
-  const addproducts2 = () => {
-    if (inputValues.price === "") return;
-    if (inputValues.productName === "") return;
-    if (inputValues.stock === "") return;
+  const addproducts2 = (product) => {
+    const atId = product.id;
+    const filteredProduct = products.filter((product) => product.id !== atId);
+    setProducts([
+      ...filteredProduct,
+      {
+        ...product,
+        stock: Number(product.stock) - 1,
+      },
+    ]);
+
     setCart([
       ...cart,
       {
-        productName: inputValues.productName,
-        price: inputValues.price,
-        stock: inputValues.stock,
-        id: Date.now(),
+        ...product,
+        name: product.productName,
+        productPrice: product.price,
+        productStock: product.stock,
+        count: 1,
+        productId: product.id,
       },
     ]);
+
+    const sameId = cart.find((product) => product.id === atId);
+    if (sameId) {
+      setPriceInput(Number(priceInput) + 1);
+      return;
+    }
   };
-  console.log(products);
+
   const deleteBtn = (productId) => {
     const filtered = products.filter((product) => {
       return product.id !== productId;
     });
     setProducts(filtered);
+    setCart(filtered);
   };
+
   return (
     <div className="ml-7 mt-5 ">
       <div className="text-center text-2xl font-bold">Product Store</div>
@@ -108,17 +126,17 @@ function Page() {
               return (
                 <div
                   key={index}
-                  className="w-[400px] h-[110px] border-1 border-gray-800 rounded-sm pt-2 pl-2 mb-4 "
+                  className="w-[400px] h-[110px] border-1 border-gray-800 rounded-sm pt-2 pl-2 mb-4 shadow-xl"
                 >
                   <div className="flex gap-30">
                     <div className="text-2xl">{product?.productName}</div>
                     <div className="flex gap-3 ">
-                      <Button className="text-blue-400 border border-blue-300 bg-white">
+                      <Button className="text-blue-400 border border-blue-300 bg-white hover:bg-blue-800 hover:text-white">
                         Edit
                       </Button>
                       <Button
                         onClick={() => deleteBtn(product.id)}
-                        className="text-red-500 border border-red-500 bg-white"
+                        className="text-red-500 border border-red-500 bg-white hover:bg-red-800 hover:text-white"
                       >
                         Delete
                       </Button>
@@ -133,7 +151,10 @@ function Page() {
                       </div>
                     </div>
                   </div>
-                  <Button className="bg-green-400" onClick={addproducts2}>
+                  <Button
+                    className="bg-green-400 hover:bg-green-800"
+                    onClick={() => addproducts2(product)}
+                  >
                     Add to Cart
                   </Button>
                 </div>
@@ -143,7 +164,7 @@ function Page() {
         </div>
         <div>
           <div className="font-bold text-2xl">Cart ( {cart.length} items)</div>
-          <div className="border-1 border-black rounded-sm">
+          <div className="border-1 border-black rounded-sm shadow-xl">
             {cart.map((product, index) => {
               return (
                 <div key={index}>
@@ -156,8 +177,10 @@ function Page() {
                     </div>
                     <div className="flex flex-row gap-3">
                       <Input
+                        onChange={(e) => setPriceInput(e.target.value)}
                         type="number"
                         className="w-[60px] h-[35px] border-1 border-black"
+                        value={priceInput}
                       />
                       <div className="mt-2">${product.price}</div>
                     </div>
